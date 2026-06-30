@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>H1 2026 Check Volume — Q2 Close-Out | Zinc Work</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --zinc-teal: #00FFCE;
+            --zinc-dark: #000000;
+            --zinc-gray: #6C6C6C;
+            --zinc-peach: #F7E2DA;
+            --zinc-peach-light: #FFEBDE;
+            --zinc-white: #ffffff;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--zinc-peach);
+            color: var(--zinc-dark);
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .presentation { width: 100vw; height: 100vh; position: relative; }
+
+        .slide {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            padding: 72px 88px 60px;
+            display: none;
+            flex-direction: column;
+            background: var(--zinc-peach);
+        }
+        .slide.active { display: flex; }
+
+        .slide.center {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* Logo */
+        .logo { position: absolute; top: 24px; left: 36px; }
+
+        /* Slide number */
+        .slide-num {
+            position: absolute;
+            bottom: 28px; right: 40px;
+            font-size: 13px;
+            color: var(--zinc-gray);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.02em;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 58px;
+            font-weight: 700;
+            line-height: 1.1;
+            color: var(--zinc-dark);
+            margin-bottom: 18px;
+            text-wrap: balance;
+        }
+        h1 span { color: var(--zinc-teal); }
+
+        h2 {
+            font-size: 36px;
+            font-weight: 700;
+            line-height: 1.15;
+            color: var(--zinc-dark);
+            margin-bottom: 6px;
+            text-wrap: balance;
+        }
+        h2 span { color: var(--zinc-teal); }
+
+        .slide-eyebrow {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--zinc-teal);
+            margin-bottom: 14px;
+        }
+
+        .subtitle {
+            font-size: 22px;
+            color: var(--zinc-gray);
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .meta {
+            font-size: 15px;
+            color: var(--zinc-gray);
+            margin-top: 28px;
+            letter-spacing: 0.01em;
+        }
+
+        /* Content area */
+        .content { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; padding-top: 22px; }
+
+        /* KPI row */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 24px;
+            margin-top: 8px;
+        }
+        .kpi-card {
+            background: var(--zinc-white);
+            border-radius: 16px;
+            padding: 32px 28px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+        }
+        .kpi-label {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--zinc-gray);
+            margin-bottom: 12px;
+        }
+        .kpi-value {
+            font-size: 44px;
+            font-weight: 700;
+            color: var(--zinc-dark);
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+        .kpi-value.teal { color: var(--zinc-teal); }
+        .kpi-value.neg { color: #E53E3E; }
+        .kpi-value.pos { color: #38A169; }
+        .kpi-sub {
+            font-size: 15px;
+            color: var(--zinc-gray);
+            margin-top: 8px;
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--zinc-white);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+            margin-top: 16px;
+        }
+        th {
+            background: var(--zinc-dark);
+            color: white;
+            padding: 14px 20px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+        }
+        th.right { text-align: right; }
+        td {
+            padding: 13px 20px;
+            border-bottom: 1px solid #f0ece8;
+            font-size: 15px;
+            color: var(--zinc-gray);
+            font-variant-numeric: tabular-nums;
+        }
+        td.right { text-align: right; }
+        td.account { font-weight: 600; color: var(--zinc-dark); }
+        td.signal { font-size: 13px; }
+        td.pos { color: #38A169; font-weight: 600; }
+        td.neg { color: #E53E3E; font-weight: 600; }
+        td.warn { color: #D97706; font-weight: 600; }
+        tr:last-child td { border-bottom: none; }
+        tr.total td {
+            background: #f9f5f2;
+            font-weight: 600;
+            color: var(--zinc-dark);
+            border-top: 2px solid #e8e0d8;
+        }
+
+        /* Two-col layout */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+            margin-top: 8px;
+            flex: 1;
+        }
+
+        /* Highlight panel */
+        .panel {
+            background: var(--zinc-white);
+            border-radius: 14px;
+            padding: 28px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+        }
+        .panel h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--zinc-teal);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 16px;
+        }
+        .panel-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0ece8;
+            font-size: 15px;
+        }
+        .panel-row:last-child { border-bottom: none; }
+        .panel-row .label { color: var(--zinc-gray); }
+        .panel-row .val { font-weight: 600; color: var(--zinc-dark); font-variant-numeric: tabular-nums; }
+        .panel-row .val.pos { color: #38A169; }
+        .panel-row .val.neg { color: #E53E3E; }
+        .panel-row .val.teal { color: #00c4a0; }
+
+        /* Alert box */
+        .alert {
+            background: #FFF5F5;
+            border-left: 4px solid #E53E3E;
+            border-radius: 0 12px 12px 0;
+            padding: 20px 24px;
+            margin-top: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .alert .alert-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #E53E3E;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 8px;
+        }
+        .alert p { font-size: 15px; color: var(--zinc-gray); line-height: 1.5; }
+
+        .note-box {
+            background: var(--zinc-white);
+            border-left: 4px solid var(--zinc-teal);
+            border-radius: 0 12px 12px 0;
+            padding: 18px 24px;
+            margin-top: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .note-box p { font-size: 15px; color: var(--zinc-gray); line-height: 1.55; }
+
+        /* Action items */
+        .action-list { margin-top: 8px; display: flex; flex-direction: column; gap: 16px; }
+        .action-item {
+            background: var(--zinc-white);
+            border-radius: 14px;
+            padding: 22px 26px;
+            display: flex;
+            align-items: flex-start;
+            gap: 18px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+        }
+        .action-num {
+            width: 34px;
+            height: 34px;
+            background: var(--zinc-teal);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--zinc-dark);
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+        .action-num.urgent { background: #E53E3E; color: white; }
+        .action-body { flex: 1; }
+        .action-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--zinc-dark);
+            margin-bottom: 5px;
+        }
+        .action-desc { font-size: 14px; color: var(--zinc-gray); line-height: 1.5; }
+
+        /* Nav dots */
+        .nav-dots {
+            position: absolute;
+            bottom: 26px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+        }
+        .nav-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.15);
+            cursor: pointer;
+            transition: background 0.25s;
+        }
+        .nav-dot.active { background: var(--zinc-dark); }
+
+        /* Check type comparison */
+        .check-table {
+            background: var(--zinc-white);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+            margin-top: 16px;
+        }
+        .check-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            padding: 13px 20px;
+            border-bottom: 1px solid #f0ece8;
+            align-items: center;
+        }
+        .check-row:last-child { border-bottom: none; }
+        .check-row.header {
+            background: var(--zinc-dark);
+            font-size: 13px;
+            font-weight: 600;
+            color: white;
+            letter-spacing: 0.03em;
+        }
+        .check-row .cn { font-size: 15px; font-weight: 600; color: var(--zinc-dark); }
+        .check-row .cv { font-size: 15px; color: var(--zinc-gray); font-variant-numeric: tabular-nums; text-align: right; }
+        .check-row .cd { font-size: 14px; font-weight: 600; text-align: right; }
+        .check-row.stopped .cn { color: var(--zinc-gray); }
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .pill.ok { background: #F0FFF4; color: #276749; }
+        .pill.warn { background: #FFFBEB; color: #744210; }
+        .pill.stop { background: #FFF5F5; color: #9B2335; }
+    </style>
+</head>
+<body>
+<div class="presentation">
+
+    <!-- SLIDE 1: Title -->
+    <div class="slide active center">
+        <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 975 330" width="120" height="41"><defs><linearGradient id="zg1" x1="2448.23" y1="-1225.9" x2="2688.74" y2="-1225.9" gradientTransform="translate(-1061.69 -2405.72) rotate(90)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00ffce"/><stop offset="1" stop-color="#0ee6bd"/></linearGradient></defs><rect width="975" height="330" rx="39.97" ry="39.97" fill="#000"/><path fill="#fff" d="M867.21,177.56h51.57c-8.24-28.23-39.82-45.02-85.02-45.02-23.25,0-44.66,4.96-60.3,13.95-18.2,10.47-27.82,26.14-27.82,45.29s8.7,34.38,25.87,44.54c15.29,9.05,36.81,13.83,62.25,13.83,57.75,0,77.55-24,84.31-39.77h-52.1c-7,8.13-18.27,12.25-33.52,12.25-22.81,0-36.97-11.82-36.97-30.85,0-9.9,3.97-18.15,11.49-23.86,6.67-5.07,15.87-7.86,25.92-7.86,16.51,0,30.11,6.98,34.32,17.49Z"/><polygon fill="#fff" points="318.42 201.75 318.42 245.79 490.72 245.79 490.72 214.33 373.26 214.33 490.72 127.16 490.72 83.12 321.45 83.12 320.65 114.58 435.52 114.58 318.42 201.75"/><path fill="#fff" d="M656.02,159.63c19.32,0,30.85,11.04,30.85,29.54v56.62h48.53l.43-61.88c.1-13.86-4.17-25.24-12.69-33.83-10.38-10.46-26.92-16.22-46.56-16.22-24.81,0-45,8.76-56.85,24.66l-1.96,2.63-5.83-23.79h-40.54v108.44h48.52v-50.5c0-22,13.83-35.66,36.1-35.66Z"/><rect fill="#fff" x="506.15" y="137.36" width="48.95" height="108.44"/><path fill="url(#zg1)" d="M269.42,217.91V107.63c0-3.57-1.9-6.87-4.99-8.65l-95.21-55.12c-3.1-1.79-6.92-1.79-10.02,0L63.98,98.97c-3.09,1.79-4.99,5.09-4.99,8.65v110.28c0,3.57,1.9,6.87,4.99,8.65l95.21,55.12c3.1,1.79,6.92,1.79,10.02,0l95.21-55.12c3.09-1.79,4.99-5.09,4.99-8.65Z"/><ellipse fill="#fff" cx="530.63" cy="96.37" rx="24.5" ry="21.01"/><polygon points="148.75 91.91 107 116.24 107 133.18 140.53 113.61 140.7 113.78 114.89 161.12 114.89 179.04 172.1 145.83 172.26 146 127.38 209.78 127.38 230 245.75 161.29 227.83 150.93 161.41 189.89 161.25 189.73 203.33 127.42 188.21 118.54 136.59 148.63 136.42 148.46 163.39 100.46 148.75 91.91"/></svg></div>
+        <div class="slide-eyebrow">Q2 Close-Out — 30 Jun 2026</div>
+        <h1>H1 2026 <span>Check Volume</span></h1>
+        <p class="subtitle">H2 Outlook & Account Analysis</p>
+        <p class="meta">To: Tom &nbsp;·&nbsp; From: Lex, Core Ops</p>
+        <div class="slide-num">1 / 8</div>
+    </div>
+
+    <!-- SLIDE 2: H1 Actuals vs Forecast -->
+    <div class="slide">
+        <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 975 330" width="110" height="37"><defs><linearGradient id="zg2" x1="2448.23" y1="-1225.9" x2="2688.74" y2="-1225.9" gradientTransform="translate(-1061.69 -2405.72) rotate(90)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00ffce"/><stop offset="1" stop-color="#0ee6bd"/></linearGradient></defs><rect width="975" height="330" rx="39.97" ry="39.97" fill="#000"/><path fill="#fff" d="M867.21,177.56h51.57c-8.24-28.23-39.82-45.02-85.02-45.02-23.25,0-44.66,4.96-60.3,13.95-18.2,10.47-27.82,26.14-27.82,45.29s8.7,34.38,25.87,44.54c15.29,9.05,36.81,13.83,62.25,13.83,57.75,0,77.55-24,84.31-39.77h-52.1c-7,8.13-18.27,12.25-33.52,12.25-22.81,0-36.97-11.82-36.97-30.85,0-9.9,3.97-18.15,11.49-23.86,6.67-5.07,15.87-7.86,25.92-7.86,16.51,0,30.11,6.98,34.32,17.49Z"/><polygon fill="#fff" points="318.42 201.75 318.42 245.79 490.72 245.79 490.72 214.33 373.26 214.33 490.72 127.16 490.72 83.12 321.45 83.12 320.65 114.58 435.52 114.58 318.42 201.75"/><path fill="#fff" d="M656.02,159.63c19.32,0,30.85,11.04,30.85,29.54v56.62h48.53l.43-61.88c.1-13.86-4.17-25.24-12.69-33.83-10.38-10.46-26.92-16.22-46.56-16.22-24.81,0-45,8.76-56.85,24.66l-1.96,2.63-5.83-23.79h-40.54v108.44h48.52v-50.5c0-22,13.83-35.66,36.1-35.66Z"/><rect fill="#fff" x="506.15" y="137.36" width="48.95" height="108.44"/><path fill="url(#zg2)" d="M269.42,217.91V107.63c0-3.57-1.9-6.87-4.99-8.65l-95.21-55.12c-3.1-1.79-6.92-1.79-10.02,0L63.98,98.97c-3.09,1.79-4.99,5.09-4.99,8.65v110.28c0,3.57,1.9,6.87,4.99,8.65l95.21,55.12c3.1,1.79,6.92,1.79,10.02,0l95.21-55.12c3.09-1.79,4.99-5.09,4.99-8.65Z"/><ellipse fill="#fff" cx="530.63" cy="96.37" rx="24.5" ry="21.01"/><polygon points="148.75 91.91 107 116.24 107 133.18 140.53 113.61 140.7 113.78 114.89 161.12 114.89 179.04 172.1 145.83 172.26 146 127.38 209.78 127.38 230 245.75 161.29 227.83 150.93 161.41 189.89 161.25 189.73 203.33 127.42 188.21 118.54 136.59 148.63 136.42 148.46 163.39 100.46 148.75 91.91"/></svg></div>
+        <div class="slide-eyebrow">H1 Summary</div>
+        <h2>Actuals vs <span>Forecast</span></h2>
+        <div class="content">
+            <div class="kpi-row">
+                <div class="kpi-card">
+                    <div class="kpi-label">H1 Actual</div>
+                    <div class="kpi-value">623,419</div>
+                    <div class="kpi-sub">checks delivered</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">H1 Forecast</div>
+                    <div class="kpi-value" style="color:#6C6C6C">668,836</div>
+                    <div class="kpi-sub">original model</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Gap vs Forecast</div>
+                    <div class="kpi-value neg">−45,417</div>
+                    <div class="kpi-sub">−6.8% vs model</div>
+                </div>
+            </div>
+            <div class="note-box" style="margin-top:24px">
+                <p>The Outlier bucket drove the entire miss. <strong>Core held within normal variance.</strong> This is not a systemic platform problem — it is concentrated in four named accounts.</p>
+            </div>
+        </div>
+        <div class="slide-num">2 / 8</div>
+    </div>
+
+    <!-- SLIDE 3: Bucket breakdown -->
+    <div class="slide">
+        <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 975 330" width="110" height="37"><defs><linearGradient id="zg3" x1="2448.23" y1="-1225.9" x2="2688.74" y2="-1225.9" gradientTransform="translate(-1061.69 -2405.72) rotate(90)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00ffce"/><stop offset="1" stop-color="#0ee6bd"/></linearGradient></defs><rect width="975" height="330" rx="39.97" ry="39.97" fill="#000"/><path fill="#fff" d="M867.21,177.56h51.57c-8.24-28.23-39.82-45.02-85.02-45.02-23.25,0-44.66,4.96-60.3,13.95-18.2,10.47-27.82,26.14-27.82,45.29s8.7,34.38,25.87,44.54c15.29,9.05,36.81,13.83,62.25,13.83,57.75,0,77.55-24,84.31-39.77h-52.1c-7,8.13-18.27,12.25-33.52,12.25-22.81,0-36.97-11.82-36.97-30.85,0-9.9,3.97-18.15,11.49-23.86,6.67-5.07,15.87-7.86,25.92-7.86,16.51,0,30.11,6.98,34.32,17.49Z"/><polygon fill="#fff" points="318.42 201.75 318.42 245.79 490.72 245.79 490.72 214.33 373.26 214.33 490.72 127.16 490.72 83.12 321.45 83.12 320.65 114.58 435.52 114.58 318.42 201.75"/><path fill="#fff" d="M656.02,159.63c19.32,0,30.85,11.04,30.85,29.54v56.62h48.53l.43-61.88c.1-13.86-4.17-25.24-12.69-33.83-10.38-10.46-26.92-16.22-46.56-16.22-24.81,0-45,8.76-56.85,24.66l-1.96,2.63-5.83-23.79h-40.54v108.44h48.52v-50.5c0-22,13.83-35.66,36.1-35.66Z"/><rect fill="#fff" x="506.15" y="137.36" width="48.95" height="108.44"/><path fill="url(#zg3)" d="M269.42,217.91V107.63c0-3.57-1.9-6.87-4.99-8.65l-95.21-55.12c-3.1-1.79-6.92-1.79-10.02,0L63.98,98.97c-3.09,1.79-4.99,5.09-4.99,8.65v110.28c0,3.57,1.9,6.87,4.99,8.65l95.21,55.12c3.1,1.79,6.92,1.79,10.02,0l95.21-55.12c3.09-1.79,4.99-5.09,4.99-8.65Z"/><ellipse fill="#fff" cx="530.63" cy="96.37" rx="24.5" ry="21.01"/><polygon points="148.75 91.91 107 116.24 107 133.18 140.53 113.61 140.7 113.78 114.89 161.12 114.89 179.04 172.1 145.83 172.26 146 127.38 209.78 127.38 230 245.75 161.29 227.83 150.93 161.41 189.89 161.25 189.73 203.33 127.42 188.21 118.54 136.59 148.63 136.42 148.46 163.39 100.46 148.75 91.91"/></svg></div>
+        <div class="slide-eyebrow">Where the gap came from</div>
+        <h2>Bucket <span>Breakdown</span></h2>
+        <div class="content">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Bucket</th>
+                        <th class="right">Forecast</th>
+                        <th class="right">Actual</th>
+                        <th class="right">Gap</th>
+                        <th class="right">vs Model</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="account">Core</td>
+                        <td class="right">499,563</td>
+                        <td class="right">486,565</td>
+                        <td class="right neg">−12,998</td>
+                        <td class="right">−2.6%</td>
+                    </tr>
+                    <tr>
+                        <td class="account">Mercor</td>
+                        <td class="right">33,335</td>
+                        <td class="right">38,042</td>
+                        <td class="right pos">+4,707</td>
+                        <td class="right pos">+14.1%</td>
+                    </tr>
+                    <tr>
+                        <td class="account">Outlier</td>
+                        <td class="right">135,938</td>
+                        <td class="right">98,812</td>
+                        <td class="right neg">−37,126</td>
+                        <td class="right neg">−27.3%</td>
+                    </tr>
+                    <tr class="total">
+                        <td>Total</td>
+                        <td class="right">668,836</td>
+                        <td class="right">623,419</td>
+                        <td class="right neg">−45,417</td>
+                        <td class="right neg">−6.8%</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="note-box" style="margin-top:20px">
+                <p><strong>Outlier = Cera Care, Busy Bees, Revolut, John Lewis.</strong> Core −2.6% is normal variance. Mercor overperformed by 14%. All of the miss is in Outlier — driven primarily by Cera Care.</p>
+            </div>
+        </div>
+        <div class="slide-num">3 / 8</div>
+    </div>
+
+    <!-- SLIDE 4: Top 11 accounts -->
+    <div class="slide">
+        <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 975 330" width="110" height="37"><defs><linearGradient id="zg4" x1="2448.23" y1="-1225.9" x2="2688.74" y2="-1225.9" gradientTransform="translate(-1061.69 -2405.72) rotate(90)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00ffce"/><stop offset="1" stop-color="#0ee6bd"/></linearGradient></defs><rect width="975" height="330" rx="39.97" ry="39.97" fill="#000"/><path fill="#fff" d="M867.21,177.56h51.57c-8.24-28.23-39.82-45.02-85.02-45.02-23.25,0-44.66,4.96-60.3,13.95-18.2,10.47-27.82,26.14-27.82,45.29s8.7,34.38,25.87,44.54c15.29,9.05,36.81,13.83,62.25,13.83,57.75,0,77.55-24,84.31-39.77h-52.1c-7,8.13-18.27,12.25-33.52,12.25-22.81,0-36.97-11.82-36.97-30.85,0-9.9,3.97-18.15,11.49-23.86,6.67-5.07,15.87-7.86,25.92-7.86,16.51,0,30.11,6.98,34.32,17.49Z"/><polygon fill="#fff" points="318.42 201.75 318.42 245.79 490.72 245.79 490.72 214.33 373.26 214.33 490.72 127.16 490.72 83.12 321.45 83.12 320.65 114.58 435.52 114.58 318.42 201.75"/><path fill="#fff" d="M656.02,159.63c19.32,0,30.85,11.04,30.85,29.54v56.62h48.53l.43-61.88c.1-13.86-4.17-25.24-12.69-33.83-10.38-10.46-26.92-16.22-46.56-16.22-24.81,0-45,8.76-56.85,24.66l-1.96,2.63-5.83-23.79h-40.54v108.44h48.52v-50.5c0-22,13.83-35.66,36.1-35.66Z"/><rect fill="#fff" x="506.15" y="137.36" width="48.95" height="108.44"/><path fill="url(#zg4)" d="M269.42,217.91V107.63c0-3.57-1.9-6.87-4.99-8.65l-95.21-55.12c-3.1-1.79-6.92-1.79-10.02,0L63.98,98.97c-3.09,1.79-4.99,5.09-4.99,8.65v110.28c0,3.57,1.9,6.87,4.99,8.65l95.21,55.12c3.1,1.79,6.92,1.79,10.02,0l95.21-55.12c3.09-1.79,4.99-5.09,4.99-8.65Z"/><ellipse fill="#fff" cx="530.63" cy="96.37" rx="24.5" ry="21.01"/><polygon points="148.75 91.91 107 116.24 107 133.18 140.53 113.61 140.7 113.78 114.89 161.12 114.89 179.04 172.1 145.83 172.26 146 127.38 209.78 127.38 230 245.75 161.29 227.83 150.93 161.41 189.89 161.25 189.73 203.33 127.42 188.21 118.54 136.59 148.63 136.42 148.46 163.39 100.46 148.75 91.91"/></svg></div>
+        <div class="slide-eyebrow">Top accounts by volume</div>
+        <h2>Top 11 Accounts — <span>H1 2026</span></h2>
+        <div class="content" style="overflow-x:auto">
+            <table style="margin-top:10px">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Account</th>
+                        <th class="right">H1 2026</th>
+                        <th>Signal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>1</td><td class="account">Revolut</td><td class="right">67,747</td><td class="signal pos">H1 already exceeds full FY 2025</td></tr>
+                    <tr><td>2</td><td class="account">Mercor</td><td class="right">38,042</td><td class="signal pos">3.4× FY 2025 in H1 alone · 2.7M deal signed</td></tr>
+                    <tr><td>3</td><td class="account">Cera Care</td><td class="right">17,262</td><td class="signal neg">Three check types stopped Jun — see next slide</td></tr>
+                    <tr><td>4</td><td class="account">John Lewis &amp; Partners</td><td class="right">13,968</td><td class="signal pos">New account, strong ramp</td></tr>
+                    <tr><td>5</td><td class="account">Busy Bees Childcare</td><td class="right">13,803</td><td class="signal pos">+55% H1 YoY</td></tr>
+                    <tr><td>6</td><td class="account">Acorn Care</td><td class="right">10,133</td><td class="signal pos">New · Jun batch spike 4,556</td></tr>
+                    <tr><td>7</td><td class="account">Methodist Homes</td><td class="right">9,186</td><td class="signal pos">H1 already exceeds FY 2025</td></tr>
+                    <tr><td>8</td><td class="account">Bright Horizons UK</td><td class="right">8,624</td><td class="signal">Flat YoY (−6%)</td></tr>
+                    <tr><td>9</td><td class="account">Maria Mallaband</td><td class="right">8,127</td><td class="signal warn">Jun dip — watch in July</td></tr>
+                    <tr><td>10</td><td class="account">Agincare</td><td class="right">7,606</td><td class="signal pos">Growing</td></tr>
+                    <tr><td>11</td><td class="account">Octopus Energy</td><td class="right">7,375</td><td class="signal">FY 2025 was batch-inflated · H1 2026 structurally fine</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="slide-num">4 / 8</div>
+    </div>
+
+    <!-- SLIDE 5: Cera Care deep dive -->
+    <div class="slide">
+        <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 975 330" width="110" height="37"><defs><linearGradient id="zg5" x1="2448.23" y1="-1225.9" x2="2688.74" y2="-1225.9" gradientTransform="translate(-1061.69 -2405.72) rotate(90)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00ffce"/><stop offset="1" stop-color="#0ee6bd"/></linearGradient></defs><rect width="975" height="330" rx="39.97" ry="39.97" fill="#000"/><path fill="#fff" d="M867.21,177.56h51.57c-8.24-28.23-39.82-45.02-85.02-45.02-23.25,0-44.66,4.96-60.3,13.95-18.2,10.47-27.82,26.14-27.82,45.29s8.7,34.38,25.87,44.54c15.29,9.05,36.81,13.83,62.25,13.83,57.75,0,77.55-24,84.31-39.77h-52.1c-7,8.13-18.27,12.25-33.52,12.25-22.81,0-36.97-11.82-36.97-30.85,0-9.9,3.97-18.15,11.49-23.86,6.67-5.07,15.87-7.86,25.92-7.86,16.51,0,30.11,6.98,34.32,17.49Z"/><polygon fill="#fff" points="318.42 201.75 318.42 245.79 490.72 245.79 490.72 214.33 373.26 214.33 490.72 127.16 490.72 83.12 321.45 83.12 320.65 114.58 435.52 114.58 318.42 201.75"/><path fill="#fff" d="M656.02,159.63c19.32,0,30.85,11.04,30.85,29.54v56.62h48.53l.43-61.88c.1-13.86-4.17-25.24-12.69-33.83-10.38-10.46-26.92-16.22-46.56-16.22-24.81,0-45,8.76-56.85,24.66l-1.96,2.63-5.83-23.79h-40.54v108.44h48.52v-50.5c0-22,13.83-35.66,36.1-35.66Z"/><rect fill="#fff" x="506.15" y="137.36" width="48.95" height="108.44"/><path fill="url(#zg5)" d="M269.42,217.91V107.63c0-3.57-1.9-6.87-4.99-8.65l-95.21-55.12c-3.1-1.79-6.92-1.79-10.02,0L63.98,98.97c-3.09,1.79-4.99,5.09-4.99,8.65v110.28c0,3.57,1.9,6.87,4.99,8.65l95.21,55.12c3.1,1.79,6.92,1.79,10.02,0l95.21-55.12c3.09-1.79,4.99-5.09,4.99-8.65Z"/><ellipse fill="#fff" cx="530.63" cy="96.37" rx="24.5" ry="21.01"/><polygon points="148.75 91.91 107 116.24 107 133.18 140.53 113.61 140.7 113.78 114.89 161.12 114.89 179.04 172.1 145.83 172.26 146 127.38 209.78 127.38 230 245.75 161.29 227.83 150.93 161.41 189.89 161.25 189.73 203.33 127.42 188.21 118.54 136.59 148.63 136.42 148.46 163.39 100.46 148.75 91.91"/></svg></div>
+        <div class="slide-eyebrow">Account deep dive</div>
+        <h2>Cera Care — Three Check Types <span>Stopped in June</span></h2>
+        <div class="content">
+            <div class="two-col">
+                <div>
+                    <div class="check-table">
+                        <div class="check-row header">
+                            <div>Check Type</div>
+                            <div style="text-align:right">May 2026</div>
+                            <div style="text-align:right">Jun 2026</div>
+                            <div style="text-align:right">Change</div>
+                        </div>
+                        <div class="check-row">
+                            <div class="cn">Reference</div>
+                            <div class="cv">615</div>
+                            <div class="cv">681</div>
+                            <div class="cd"><span class="pill ok">+11%</span></div>
+                        </div>
+                        <div class="check-row">
+                            <div class="cn">Address</div>
+                            <div class="cv">725</div>
+                            <div class="cv">662</div>
+                            <div class="cd"><span class="pill ok">−9%</span></div>
+                        </div>
+                        <div class="check-row stopped">
+                            <div class="cn">RTW</div>
+                            <div class="cv">461</div>
+                            <div class="cv">120</div>
+                            <div class="cd"><span class="pill stop">−74%</span></div>
+                        </div>
+                        <div class="check-row stopped">
+                            <div class="cn">Criminal</div>
+                            <div class="cv">498</div>
+                            <div class="cv">2</div>
+                            <div class="cd"><span class="pill stop">−99.6%</span></div>
+                        </div>
+                        <div class="check-row stopped">
+                            <div class="cn">Document</div>
+                            <div class="cv">317</div>
+                            <div class="cv">2</div>
+                            <div class="cd"><span class="pill stop">−99.4%</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="panel" style="margin-bottom:16px">
+                        <h3>What we know</h3>
+                        <div class="panel-row"><span class="label">Reference + Address</span><span class="val pos">Still running</span></div>
+                        <div class="panel-row"><span class="label">Criminal + Document + RTW</span><span class="val neg">Stopped Jun</span></div>
+                        <div class="panel-row"><span class="label">Jun 2025 total</span><span class="val">2,701</span></div>
+                        <div class="panel-row"><span class="label">Working steady state</span><span class="val">~1,400/mo</span></div>
+                        <div class="panel-row"><span class="label">Cause</span><span class="val warn">Unknown</span></div>
+                    </div>
+                    <div class="alert">
+                        <div class="alert-title">Action Required</div>
+                        <p>Three check types stopped simultaneously in June — all were running at normal levels in May. Cera Care is still actively hiring (Reference + Address intact). Commercial conversation needed, not just an AM check-in.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-num">5 / 8</div>
+    </div>
+
+    <!-- SLIDE 6: Mercor -->
+    <div class="slide">
+        <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 975 330" width="110" height="37"><defs><linearGradient id="zg6" x1="2448.23" y1="-1225.9" x2="2688.74" y2="-1225.9" gradientTransform="translate(-1061.69 -2405.72) rotate(90)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00ffce"/><stop offset="1" stop-color="#0ee6bd"/></linearGradient></defs><rect width="975" height="330" rx="39.97" ry="39.97" fill="#000"/><path fill="#fff" d="M867.21,177.56h51.57c-8.24-28.23-39.82-45.02-85.02-45.02-23.25,0-44.66,4.96-60.3,13.95-18.2,10.47-27.82,26.14-27.82,45.29s8.7,34.38,25.87,44.54c15.29,9.05,36.81,13.83,62.25,13.83,57.75,0,77.55-24,84.31-39.77h-52.1c-7,8.13-18.27,12.25-33.52,12.25-22.81,0-36.97-11.82-36.97-30.85,0-9.9,3.97-18.15,11.49-23.86,6.67-5.07,15.87-7.86,25.92-7.86,16.51,0,30.11,6.98,34.32,17.49Z"/><polygon fill="#fff" points="318.42 201.75 318.42 245.79 490.72 245.79 490.72 214.33 373.26 214.33 490.72 127.16 490.72 83.12 321.45 83.12 320.65 114.58 435.52 114.58 318.42 201.75"/><path fill="#fff" d="M656.02,159.63c19.32,0,30.85,11.04,30.85,29.54v56.62h48.53l.43-61.88c.1-13.86-4.17-25.24-12.69-33.83-10.38-10.46-26.92-16.22-46.56-16.22-24.81,0-45,8.76-56.85,24.66l-1.96,2.63-5.83-23.79h-40.54v108.44h48.52v-50.5c0-22,13.83-35.66,36.1-35.66Z"/><rect fill="#fff" x="506.15" y="137.36" width="48.95" height="108.44"/><path fill="url(#zg6)" d="M269.42,217.91V107.63c0-3.57-1.9-6.87-4.99-8.65l-95.21-55.12c-3.1-1.79-6.92-1.79-10.02,0L63.98,98.97c-3.09,1.79-4.99,5.09-4.99,8.65v110.28c0,3.57,1.9,6.87,4.99,8.65l95.21,55.12c3.1,1.79,6.92,1.79,10.02,0l95.21-55.12c3.09-1.79,4.99-5.09,4.99-8.65Z"/><ellipse fill="#fff" cx="530.63" cy="96.37" rx="24.5" ry="21.01"/><polygon points="148.75 91.91 107 116.24 107 133.18 140.53 113.61 140.7 113.78 114.89 161.12 114.89 179.04 172.1 145.83 172.26 146 127.38 209.78 127.38 230 245.75 161.29 227.83 150.93 161.41 189.89 161.25 189.73 203.33 127.42 188.21 118.54 136.59 148.63 136.42 148.46 163.39 100.46 148.75 91.91"/></svg></div>
+        <div class="slide-eyebrow">Account spotlight</div>
+        <h2>Mercor — H2 Forecast <span>Held</span></h2>
+        <div class="content">
+            <div class="two-col">
+                <div>
+                    <div class="panel">
+                        <h3>H1 Performance</h3>
+                        <div class="panel-row"><span class="label">H1 Actual</span><span class="val">38,042</span></div>
+                        <div class="panel-row"><span class="label">H1 Forecast</span><span class="val" style="color:#6C6C6C">33,335</span></div>
+                        <div class="panel-row"><span class="label">vs Forecast</span><span class="val pos">+14.1%</span></div>
+                    </div>
+                    <div class="panel" style="margin-top:16px">
+                        <h3>Monthly Profile</h3>
+                        <div class="panel-row"><span class="label">May 2026 (spike)</span><span class="val">15,937</span></div>
+                        <div class="panel-row"><span class="label">Jun 2026 (return)</span><span class="val">3,503</span></div>
+                        <div class="panel-row"><span class="label">H2 model (monthly)</span><span class="val">8,500/mo</span></div>
+                        <div class="panel-row"><span class="label">H2 model (total)</span><span class="val">~51K</span></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="panel" style="background:#F0FFF4; border: 1px solid #C6F6D5;">
+                        <h3 style="color:#276749">2.7M Deal Signed</h3>
+                        <div class="panel-row"><span class="label">Deal value</span><span class="val pos">$2.7M</span></div>
+                        <div class="panel-row"><span class="label">In current H2 projections?</span><span class="val warn">No</span></div>
+                        <div class="panel-row"><span class="label">Timing of volume</span><span class="val warn">TBC</span></div>
+                    </div>
+                    <div class="note-box" style="margin-top:16px">
+                        <p>Do not revise Mercor H2 upward yet — the 2.7M deal timing is uncertain. When the deal volume flows through, expect further batch spikes similar to May. The monthly volatility is inherent to Mercor's usage pattern.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-num">6 / 8</div>
+    </div>
+
+    <!-- SLIDE 7: H2 Projections -->
+    <div class="slide">
+        <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 975 330" width="110" height="37"><defs><linearGradient id="zg7" x1="2448.23" y1="-1225.9" x2="2688.74" y2="-1225.9" gradientTransform="translate(-1061.69 -2405.72) rotate(90)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00ffce"/><stop offset="1" stop-color="#0ee6bd"/></linearGradient></defs><rect width="975" height="330" rx="39.97" ry="39.97" fill="#000"/><path fill="#fff" d="M867.21,177.56h51.57c-8.24-28.23-39.82-45.02-85.02-45.02-23.25,0-44.66,4.96-60.3,13.95-18.2,10.47-27.82,26.14-27.82,45.29s8.7,34.38,25.87,44.54c15.29,9.05,36.81,13.83,62.25,13.83,57.75,0,77.55-24,84.31-39.77h-52.1c-7,8.13-18.27,12.25-33.52,12.25-22.81,0-36.97-11.82-36.97-30.85,0-9.9,3.97-18.15,11.49-23.86,6.67-5.07,15.87-7.86,25.92-7.86,16.51,0,30.11,6.98,34.32,17.49Z"/><polygon fill="#fff" points="318.42 201.75 318.42 245.79 490.72 245.79 490.72 214.33 373.26 214.33 490.72 127.16 490.72 83.12 321.45 83.12 320.65 114.58 435.52 114.58 318.42 201.75"/><path fill="#fff" d="M656.02,159.63c19.32,0,30.85,11.04,30.85,29.54v56.62h48.53l.43-61.88c.1-13.86-4.17-25.24-12.69-33.83-10.38-10.46-26.92-16.22-46.56-16.22-24.81,0-45,8.76-56.85,24.66l-1.96,2.63-5.83-23.79h-40.54v108.44h48.52v-50.5c0-22,13.83-35.66,36.1-35.66Z"/><rect fill="#fff" x="506.15" y="137.36" width="48.95" height="108.44"/><path fill="url(#zg7)" d="M269.42,217.91V107.63c0-3.57-1.9-6.87-4.99-8.65l-95.21-55.12c-3.1-1.79-6.92-1.79-10.02,0L63.98,98.97c-3.09,1.79-4.99,5.09-4.99,8.65v110.28c0,3.57,1.9,6.87,4.99,8.65l95.21,55.12c3.1,1.79,6.92,1.79,10.02,0l95.21-55.12c3.09-1.79,4.99-5.09,4.99-8.65Z"/><ellipse fill="#fff" cx="530.63" cy="96.37" rx="24.5" ry="21.01"/><polygon points="148.75 91.91 107 116.24 107 133.18 140.53 113.61 140.7 113.78 114.89 161.12 114.89 179.04 172.1 145.83 172.26 146 127.38 209.78 127.38 230 245.75 161.29 227.83 150.93 161.41 189.89 161.25 189.73 203.33 127.42 188.21 118.54 136.59 148.63 136.42 148.46 163.39 100.46 148.75 91.91"/></svg></div>
+        <div class="slide-eyebrow">Revised outlook</div>
+        <h2>H2 Projections — Revised FY <span>~1.50M</span></h2>
+        <div class="content">
+            <div class="two-col">
+                <div>
+                    <div class="kpi-row" style="grid-template-columns:1fr 1fr; gap:16px; margin-top:0">
+                        <div class="kpi-card">
+                            <div class="kpi-label">Revised FY</div>
+                            <div class="kpi-value" style="font-size:36px">~1.50M</div>
+                            <div class="kpi-sub">range 1.45–1.57M</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-label">Original Model</div>
+                            <div class="kpi-value" style="font-size:36px; color:#6C6C6C">1.68M</div>
+                            <div class="kpi-sub">delta −180K</div>
+                        </div>
+                    </div>
+                    <div class="panel" style="margin-top:16px">
+                        <h3>H2 Bucket Estimates</h3>
+                        <div class="panel-row"><span class="label">Core</span><span class="val">~740K</span></div>
+                        <div class="panel-row"><span class="label">Mercor</span><span class="val">~51K</span></div>
+                        <div class="panel-row"><span class="label">Outlier (flat 16.5K/mo)</span><span class="val">~99K</span></div>
+                        <div class="panel-row"><span class="label">H2 Total</span><span class="val teal">~890K</span></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="panel">
+                        <h3>Monthly Gap vs Model</h3>
+                        <div class="panel-row"><span class="label">Jul</span><span class="val neg">−18,268</span></div>
+                        <div class="panel-row"><span class="label">Aug</span><span class="val neg">−17,953</span></div>
+                        <div class="panel-row"><span class="label">Sep</span><span class="val neg">−19,432</span></div>
+                        <div class="panel-row"><span class="label">Oct (worst)</span><span class="val neg">−28,602</span></div>
+                        <div class="panel-row"><span class="label">Nov</span><span class="val neg">−23,163</span></div>
+                        <div class="panel-row"><span class="label">Dec</span><span class="val neg">−21,085</span></div>
+                    </div>
+                    <div class="note-box" style="margin-top:16px">
+                        <p>October is the worst month because the original model assumed an Outlier seasonal uplift that won't materialise. Mercor's 2.7M deal is the only realistic upside lever for FY.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-num">7 / 8</div>
+    </div>
+
+    <!-- SLIDE 8: Actions -->
+    <div class="slide">
+        <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 975 330" width="110" height="37"><defs><linearGradient id="zg8" x1="2448.23" y1="-1225.9" x2="2688.74" y2="-1225.9" gradientTransform="translate(-1061.69 -2405.72) rotate(90)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00ffce"/><stop offset="1" stop-color="#0ee6bd"/></linearGradient></defs><rect width="975" height="330" rx="39.97" ry="39.97" fill="#000"/><path fill="#fff" d="M867.21,177.56h51.57c-8.24-28.23-39.82-45.02-85.02-45.02-23.25,0-44.66,4.96-60.3,13.95-18.2,10.47-27.82,26.14-27.82,45.29s8.7,34.38,25.87,44.54c15.29,9.05,36.81,13.83,62.25,13.83,57.75,0,77.55-24,84.31-39.77h-52.1c-7,8.13-18.27,12.25-33.52,12.25-22.81,0-36.97-11.82-36.97-30.85,0-9.9,3.97-18.15,11.49-23.86,6.67-5.07,15.87-7.86,25.92-7.86,16.51,0,30.11,6.98,34.32,17.49Z"/><polygon fill="#fff" points="318.42 201.75 318.42 245.79 490.72 245.79 490.72 214.33 373.26 214.33 490.72 127.16 490.72 83.12 321.45 83.12 320.65 114.58 435.52 114.58 318.42 201.75"/><path fill="#fff" d="M656.02,159.63c19.32,0,30.85,11.04,30.85,29.54v56.62h48.53l.43-61.88c.1-13.86-4.17-25.24-12.69-33.83-10.38-10.46-26.92-16.22-46.56-16.22-24.81,0-45,8.76-56.85,24.66l-1.96,2.63-5.83-23.79h-40.54v108.44h48.52v-50.5c0-22,13.83-35.66,36.1-35.66Z"/><rect fill="#fff" x="506.15" y="137.36" width="48.95" height="108.44"/><path fill="url(#zg8)" d="M269.42,217.91V107.63c0-3.57-1.9-6.87-4.99-8.65l-95.21-55.12c-3.1-1.79-6.92-1.79-10.02,0L63.98,98.97c-3.09,1.79-4.99,5.09-4.99,8.65v110.28c0,3.57,1.9,6.87,4.99,8.65l95.21,55.12c3.1,1.79,6.92,1.79,10.02,0l95.21-55.12c3.09-1.79,4.99-5.09,4.99-8.65Z"/><ellipse fill="#fff" cx="530.63" cy="96.37" rx="24.5" ry="21.01"/><polygon points="148.75 91.91 107 116.24 107 133.18 140.53 113.61 140.7 113.78 114.89 161.12 114.89 179.04 172.1 145.83 172.26 146 127.38 209.78 127.38 230 245.75 161.29 227.83 150.93 161.41 189.89 161.25 189.73 203.33 127.42 188.21 118.54 136.59 148.63 136.42 148.46 163.39 100.46 148.75 91.91"/></svg></div>
+        <div class="slide-eyebrow">Next steps</div>
+        <h2>Actions — <span>Priority Order</span></h2>
+        <div class="content">
+            <div class="action-list">
+                <div class="action-item">
+                    <div class="action-num urgent">1</div>
+                    <div class="action-body">
+                        <div class="action-title">Cera Care — Commercial conversation</div>
+                        <div class="action-desc">Three check types stopped simultaneously in June. Account is not lost — Reference + Address still running. Cause unknown. Needs commercial conversation this week, not just an AM check-in.</div>
+                    </div>
+                </div>
+                <div class="action-item">
+                    <div class="action-num">2</div>
+                    <div class="action-body">
+                        <div class="action-title">Mercor — Hold H2 model, monitor deal volume</div>
+                        <div class="action-desc">H2 model held at 8,500/mo (~51K total). 2.7M deal signed — do not revise projections upward until volume timing is confirmed. Deal is meaningful upside when it lands.</div>
+                    </div>
+                </div>
+                <div class="action-item">
+                    <div class="action-num">3</div>
+                    <div class="action-body">
+                        <div class="action-title">Maria Mallaband — Watch July</div>
+                        <div class="action-desc">June dip (862) was below recent average. One month may be noise — confirm in July before escalating.</div>
+                    </div>
+                </div>
+                <div class="action-item">
+                    <div class="action-num">4</div>
+                    <div class="action-body">
+                        <div class="action-title">H2 Reforecast — ~1.50M base case</div>
+                        <div class="action-desc">Revised FY ~1.50M vs original 1.68M. The gap is Outlier only. Core is on track. Mercor's 2.7M deal is the primary upside lever for FY — monitor for when it flows through.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-num">8 / 8</div>
+    </div>
+
+    <!-- Nav dots -->
+    <div class="nav-dots">
+        <div class="nav-dot active" data-slide="0"></div>
+        <div class="nav-dot" data-slide="1"></div>
+        <div class="nav-dot" data-slide="2"></div>
+        <div class="nav-dot" data-slide="3"></div>
+        <div class="nav-dot" data-slide="4"></div>
+        <div class="nav-dot" data-slide="5"></div>
+        <div class="nav-dot" data-slide="6"></div>
+        <div class="nav-dot" data-slide="7"></div>
+    </div>
+</div>
+
+<script>
+    const slides = document.querySelectorAll('.slide');
+    const dots = document.querySelectorAll('.nav-dot');
+    let current = 0;
+
+    function show(n) {
+        slides[current].classList.remove('active');
+        dots[current].classList.remove('active');
+        current = (n + slides.length) % slides.length;
+        slides[current].classList.add('active');
+        dots[current].classList.add('active');
+    }
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight' || e.key === ' ') show(current + 1);
+        if (e.key === 'ArrowLeft') show(current - 1);
+    });
+
+    dots.forEach(d => d.addEventListener('click', () => show(parseInt(d.dataset.slide))));
+
+    // Touch swipe
+    let tx = 0;
+    document.addEventListener('touchstart', e => tx = e.touches[0].clientX);
+    document.addEventListener('touchend', e => {
+        const dx = e.changedTouches[0].clientX - tx;
+        if (Math.abs(dx) > 40) show(dx < 0 ? current + 1 : current - 1);
+    });
+</script>
+</body>
+</html>
